@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="UTF-8">
+    <title>NSI Orga Hub</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #050816;
+        color: #f5f5f5;
+        margin: 0;
+        padding: 0;
+      }
+
+      header {
+        padding: 16px 24px;
+        background: linear-gradient(90deg, #312e81, #7c3aed);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+
+      .nav-tabs {
+        display: flex;
+        gap: 8px;
+      }
+
+      .nav-tabs button {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(255,255,255,0.2);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .nav-tabs button.active {
+        background: #f97316;
+        border-color: #fdba74;
+      }
+
+      .user-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+
+      .user-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #111827;
+        overflow: hidden;
+      }
+
+      .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .btn-login {
+        background: #10b981;
+        border: none;
+        color: #111827;
+        padding: 4px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .container {
+        padding: 16px 24px 32px 24px;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+
+      .card {
+        background: #0b1020;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.6);
+        border: 1px solid rgba(148,163,184,0.4);
+      }
+
+      .card h2 {
+        margin: 0 0 8px 0;
+        font-size: 16px;
+      }
+
+      .card .value {
+        font-size: 22px;
+        font-weight: bold;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      th, td {
+        padding: 8px;
+        border-bottom: 1px solid rgba(148,163,184,0.4);
+      }
+
+      th {
+        text-align: left;
+        background: rgba(15,23,42,0.9);
+      }
+
+      tr:nth-child(even) td {
+        background: rgba(15,23,42,0.5);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        background: rgba(15,118,110,0.2);
+        border: 1px solid rgba(34,197,94,0.7);
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .muted {
+        color: #9ca3af;
+        font-size: 12px;
+      }
+
+      .form-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+
+      .form-row label {
+        font-size: 12px;
+        flex: 1 1 120px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .form-row input,
+      .form-row select {
+        margin-top: 2px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        border: 1px solid rgba(148,163,184,0.8);
+        background: #020617;
+        color: #e5e7eb;
+        font-size: 12px;
+      }
+
+      .btn {
+        border-radius: 999px;
+        border: none;
+        padding: 6px 12px;
+        font-size: 12px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+
+      .btn-primary {
+        background: #f97316;
+        color: #111827;
+      }
+
+      .btn-secondary {
+        background: #1f2937;
+        color: #e5e7eb;
+      }
+
+      .btn-small {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .org-row {
+        display: grid;
+        grid-template-columns: 1.2fr 1.2fr 1.2fr 0.6fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .org-row input,
+      .org-row select {
+        width: 100%;
+        padding: 4px 6px;
+        border-radius: 6px;
+        border: 1px solid rgba(148,163,184,0.8);
+        background: #020617;
+        color: #e5e7eb;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>NSI Orga Hub</h1>
+      <div style="display:flex; gap:16px; align-items:center;">
+        <div class="nav-tabs">
+          <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+          <button class="tab-btn" data-tab="transaktionen">Transaktionen</button>
+          <button class="tab-btn" data-tab="einsaetze">Einsätze</button>
+          <button class="tab-btn" data-tab="organigramm">Organigramm</button>
+        </div>
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar"></div>
+          <div id="userLabel" class="muted">Nicht eingeloggt</div>
+          <a id="btnLogin"
+             class="btn-login"
+             href="<?= discordAuthUrl ?>"
+             target="_blank"
+             rel="noopener noreferrer">
+            Mit Discord einloggen
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content active">
+        <div class="cards">
+          <div class="card">
+            <h2>Orgakasse Saldo</h2>
+            <div class="value" id="saldo">–</div>
+            <div class="muted">in aUEC</div>
+          </div>
+          <div class="card">
+            <h2>Transaktionen</h2>
+            <div class="value" id="transCount">–</div>
+            <div class="muted">gesamt</div>
+          </div>
+          <div class="card">
+            <h2>NebulaCoins gesamt</h2>
+            <div class="value" id="nebulaCoinsGesamt">–</div>
+            <div class="muted">1 Coin = 250.000 aUEC</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Letzte Transaktionen</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Spieler</th>
+                <th>Typ</th>
+                <th>Betrag</th>
+                <th>Item</th>
+              </tr>
+            </thead>
+            <tbody id="lastTransactionsBody">
+              <tr><td colspan="5" class="muted">Lade Daten…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TRANSAKTIONEN -->
+      <section id="tab-transaktionen" class="tab-content">
+        <div class="card">
+          <div class="section-title">
+            <h2>Neue Transaktion</h2>
+            <span class="muted">Übernimmt die Logik der Orgakasse (Mitglieder, Discord etc.)</span>
+          </div>
+          <div class="form-row">
+            <label>
+              Datum
+              <input type="date" id="txDatum">
+            </label>
+            <label>
+              Spieler
+              <select id="txSpieler"></select>
+            </label>
+            <label>
+              Typ
+              <select id="txTyp">
+                <option value="Einzahlung">Einzahlung</option>
+                <option value="Auszahlung">Auszahlung</option>
+                <option value="Kredit-Auszahlung">Kredit-Auszahlung</option>
+                <option value="Kredit-Rückzahlung">Kredit-Rückzahlung</option>
+              </select>
+            </label>
+            <label>
+              Betrag (aUEC)
+              <input type="number" id="txBetrag" step="1">
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              Item (optional)
+              <input type="text" id="txItem">
+            </label>
+            <label>
+              Kredit-ID (optional)
+              <input type="text" id="txKreditId">
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btnSaveTx">Transaktion buchen</button>
+          <span id="txMessage" class="muted"></span>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h2>Alle Transaktionen</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Datum</th>
+                <th>Spieler</th>
+                <th>Typ</th>
+                <th>Betrag</th>
+                <th>Item</th>
+                <th>Kredit</th>
+              </tr>
+            </thead>
+            <tbody id="allTransBody">
+              <tr><td colspan="6" class="muted">Lade Daten…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EINSAETZE -->
+      <section id="tab-einsaetze" class="tab-content">
+        <div class="card">
+          <div class="section-title">
+            <h2>Neuen Einsatz starten</h2>
+            <span class="muted">Nutze deine v4-Einsatz-Tabellen</span>
+          </div>
+          <div class="form-row">
+            <label>
+              Einsatzname
+              <input type="text" id="ezName" placeholder="z.B. Mining Operation Pyro">
+            </label>
+            <label>
+              Typ
+              <input type="text" id="ezTyp" placeholder="Mining / Salvage / Bounty">
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btnStartEinsatz">Einsatz starten</button>
+          <span id="ezMessage" class="muted"></span>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h2>Aktuelle Einsätze</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Typ</th>
+                <th>Status</th>
+                <th>Start</th>
+                <th>Ende</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="einsaetzeBody">
+              <tr><td colspan="7" class="muted">Lade Daten…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ORGANIGRAMM -->
+      <section id="tab-organigramm" class="tab-content">
+        <div class="card">
+          <div class="section-title">
+            <h2>Organigramm</h2>
+            <button class="btn btn-secondary btn-small" id="btnAddOrgRow">+ Rolle hinzufügen</button>
+          </div>
+          <p class="muted">
+            Rollenstruktur für die Orga. Dropdown „Mitglied“ enthält alle Mitglieder + den aktuell eingeloggten Discord-User („Ich selbst“).
+          </p>
+          <div id="organigrammRows"></div>
+          <button class="btn btn-primary" id="btnSaveOrganigramm" style="margin-top:8px;">Organigramm speichern</button>
+          <span id="orgMessage" class="muted"></span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const DISCORD_USER = <?!= discordUserJSON ?>;
+      let ORGA_DATA = null;
+
+      function formatNumber(n) {
+        if (n === null || n === undefined || isNaN(n)) return "0";
+        return Number(n).toLocaleString("de-DE");
+      }
+
+      function formatDate(d) {
+        if (!d) return "";
+        if (typeof d === "string") {
+          return d;
+        }
+        try {
+          return new Date(d).toLocaleString("de-DE");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function initTabs() {
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tabContents = {
+          dashboard: document.getElementById("tab-dashboard"),
+          transaktionen: document.getElementById("tab-transaktionen"),
+          einsaetze: document.getElementById("tab-einsaetze"),
+          organigramm: document.getElementById("tab-organigramm")
+        };
+
+        tabButtons.forEach(btn => {
+          btn.addEventListener("click", () => {
+            tabButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            Object.values(tabContents).forEach(c => c.classList.remove("active"));
+            const tab = btn.getAttribute("data-tab");
+            if (tabContents[tab]) {
+              tabContents[tab].classList.add("active");
+            }
+          });
+        });
+      }
+
+      function initDiscordUI() {
+        const userLabel = document.getElementById("userLabel");
+        const userAvatar = document.getElementById("userAvatar");
+        const btnLogin = document.getElementById("btnLogin");
+
+        if (DISCORD_USER && DISCORD_USER.id) {
+          userLabel.textContent = DISCORD_USER.username + "#" + DISCORD_USER.discriminator;
+          btnLogin.textContent = "Eingeloggt";
+          btnLogin.classList.remove("btn-login");
+          btnLogin.classList.add("btn-secondary");
+          btnLogin.removeAttribute("href");
+          btnLogin.removeAttribute("target");
+          btnLogin.addEventListener("click", e => e.preventDefault());
+
+          if (DISCORD_USER.avatar) {
+            const img = document.createElement("img");
+            const avatarUrl =
+              "https://cdn.discordapp.com/avatars/" +
+              DISCORD_USER.id + "/" + DISCORD_USER.avatar + ".png?size=64";
+            img.src = avatarUrl;
+            userAvatar.appendChild(img);
+          } else {
+            userAvatar.innerHTML = "";
+          }
+        } else {
+          userLabel.textContent = "Nicht eingeloggt";
+        }
+      }
+
+      function renderDashboard(data) {
+        if (!data) {
+          console.error("renderDashboard: data ist null/undefined", data);
+          return;
+        }
+
+        // Erlaube sowohl {dashboard: {...}} als auch direkt {...}
+        const dash = data.dashboard || data;
+        if (!dash) {
+          console.error("renderDashboard: kein dashboard-Objekt in data", data);
+          return;
+        }
+
+        document.getElementById("saldo").textContent = formatNumber(dash.saldo);
+        document.getElementById("transCount").textContent = formatNumber(dash.transCount);
+        document.getElementById("nebulaCoinsGesamt").textContent = formatNumber(dash.nebulaCoinsGesamt);
+
+        const lastBody = document.getElementById("lastTransactionsBody");
+        lastBody.innerHTML = "";
+        if (!dash.lastTransactions || dash.lastTransactions.length === 0) {
+          lastBody.innerHTML = "<tr><td colspan='5' class='muted'>Keine Transaktionen vorhanden</td></tr>";
+        } else {
+          dash.lastTransactions.forEach(t => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${t.datum ? formatDate(t.datum) : ""}</td>
+              <td>${t.spieler || ""}</td>
+              <td><span class="badge">${t.typ || ""}</span></td>
+              <td>${formatNumber(t.betrag)}</td>
+              <td>${t.item || ""}</td>
+            `;
+            lastBody.appendChild(tr);
+          });
+        }
+
+        const allBody = document.getElementById("allTransBody");
+        allBody.innerHTML = "";
+        if (!dash.allTransaktionen || dash.allTransaktionen.length === 0) {
+          allBody.innerHTML = "<tr><td colspan='6' class='muted'>Keine Transaktionen vorhanden</td></tr>";
+        } else {
+          dash.allTransaktionen.forEach(t => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>${t.datum ? formatDate(t.datum) : ""}</td>
+              <td>${t.spieler || ""}</td>
+              <td>${t.typ || ""}</td>
+              <td>${formatNumber(t.betrag)}</td>
+              <td>${t.item || ""}</td>
+              <td>${t.kreditId || ""}</td>
+            `;
+            allBody.appendChild(tr);
+          });
+        }
+
+        const selSpieler = document.getElementById("txSpieler");
+        selSpieler.innerHTML = "";
+        if (dash.mitglieder && dash.mitglieder.length > 0) {
+          dash.mitglieder.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m.name;
+            opt.textContent = m.name;
+            selSpieler.appendChild(opt);
+          });
+        }
+      }
+
+      function renderEinsaetze(data) {
+        if (!data || !data.einsaetze) return;
+        const ez = data.einsaetze;
+        const body = document.getElementById("einsaetzeBody");
+        body.innerHTML = "";
+
+        if (!ez.einsaetze || ez.einsaetze.length === 0) {
+          body.innerHTML = "<tr><td colspan='7' class='muted'>Keine Einsätze vorhanden</td></tr>";
+          return;
+        }
+
+        ez.einsaetze.forEach(e => {
+          const tr = document.createElement("tr");
+          const btn = (e.status === "aktiv")
+            ? `<button class="btn btn-small btn-primary" data-einsatz-id="${e.id}">Beenden</button>`
+            : `<span class="muted">–</span>`;
+          tr.innerHTML = `
+            <td>${e.id}</td>
+            <td>${e.name}</td>
+            <td>${e.typ}</td>
+            <td>${e.status}</td>
+            <td>${e.start ? formatDate(e.start) : ""}</td>
+            <td>${e.ende ? formatDate(e.ende) : ""}</td>
+            <td>${btn}</td>
+          `;
+          body.appendChild(tr);
+        });
+
+        body.querySelectorAll("button[data-einsatz-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-einsatz-id");
+            beendeEinsatz(id);
+          });
+        });
+      }
+
+      function renderOrganigramm(data) {
+        if (!data) return;
+        const rowsContainer = document.getElementById("organigrammRows");
+        rowsContainer.innerHTML = "";
+
+        const mitglieder = (data.dashboard && data.dashboard.mitglieder) ? data.dashboard.mitglieder : [];
+        const orga = data.organigramm || [];
+
+        function createOrgRow(rowData) {
+          const div = document.createElement("div");
+          div.className = "org-row";
+
+          div.innerHTML = `
+            <input type="text" class="org-rolle" placeholder="Rolle (z.B. Fleet Admiral)" value="${rowData.rolle || ""}">
+            <select class="org-mitglied"></select>
+            <input type="text" class="org-parent" placeholder="Parent-Rolle (optional)" value="${rowData.parentRolle || ""}">
+            <button class="btn btn-secondary btn-small org-remove">x</button>
+          `;
+
+          const sel = div.querySelector(".org-mitglied");
+          sel.innerHTML = "";
+
+          const optEmpty = document.createElement("option");
+          optEmpty.value = "";
+          optEmpty.textContent = "- frei -";
+          sel.appendChild(optEmpty);
+
+          if (DISCORD_USER && DISCORD_USER.username) {
+            const optSelf = document.createElement("option");
+            optSelf.value = DISCORD_USER.username;
+            optSelf.textContent = "Ich selbst (" + DISCORD_USER.username + ")";
+            sel.appendChild(optSelf);
+          }
+
+          mitglieder.forEach(m => {
+            const opt = document.createElement("option");
+            opt.value = m.name;
+            opt.textContent = m.name;
+            sel.appendChild(opt);
+          });
+
+          if (rowData.mitglied) {
+            sel.value = rowData.mitglied;
+          }
+
+          div.querySelector(".org-remove").addEventListener("click", () => {
+            div.remove();
+          });
+
+          rowsContainer.appendChild(div);
+        }
+
+        if (orga.length === 0) {
+          createOrgRow({ rolle: "Orgaleitung", mitglied: "", parentRolle: "" });
+        } else {
+          orga.forEach(o => createOrgRow(o));
+        }
+
+        document.getElementById("btnAddOrgRow").onclick = () => {
+          createOrgRow({ rolle: "", mitglied: "", parentRolle: "" });
+        };
+      }
+
+      function collectOrganigramm() {
+        const rows = document.querySelectorAll("#organigrammRows .org-row");
+        const result = [];
+        rows.forEach(r => {
+          const rolle = r.querySelector(".org-rolle").value.trim();
+          const mitglied = r.querySelector(".org-mitglied").value;
+          const parentRolle = r.querySelector(".org-parent").value.trim();
+          if (rolle) {
+            result.push({ rolle, mitglied, parentRolle });
+          }
+        });
+        return result;
+      }
+
+      function initActions() {
+        const btnSaveTx = document.getElementById("btnSaveTx");
+        const btnStartEinsatz = document.getElementById("btnStartEinsatz");
+        const btnSaveOrganigramm = document.getElementById("btnSaveOrganigramm");
+
+        if (btnSaveTx) {
+          btnSaveTx.addEventListener("click", () => {
+            const datum = document.getElementById("txDatum").value;
+            const spieler = document.getElementById("txSpieler").value;
+            const typ = document.getElementById("txTyp").value;
+            const betrag = document.getElementById("txBetrag").value;
+            const item = document.getElementById("txItem").value;
+            const kreditId = document.getElementById("txKreditId").value;
+            const msg = document.getElementById("txMessage");
+            msg.textContent = "Sende…";
+
+            const payload = {
+              datum, spieler, typ, betrag, item, kreditId,
+              discordUserId: DISCORD_USER ? DISCORD_USER.id : null,
+              discordUserName: DISCORD_USER ? DISCORD_USER.username : null
+            };
+
+            google.script.run
+              .withSuccessHandler(res => {
+                msg.textContent = res.message || "OK";
+                loadOrgaData();
+              })
+              .withFailureHandler(err => {
+                console.error(err);
+                msg.textContent = "Fehler: " + err.message;
+              })
+              .addTransaktionWeb(payload);
+          });
+        }
+
+        if (btnStartEinsatz) {
+          btnStartEinsatz.addEventListener("click", () => {
+            const name = document.getElementById("ezName").value.trim();
+            const typ = document.getElementById("ezTyp").value.trim();
+            const msg = document.getElementById("ezMessage");
+            msg.textContent = "Starte Einsatz…";
+
+            if (!name) {
+              msg.textContent = "Bitte Einsatzname angeben.";
+              return;
+            }
+
+            const payload = {
+              name, typ,
+              discordUserName: DISCORD_USER ? DISCORD_USER.username : "unbekannt"
+            };
+
+            google.script.run
+              .withSuccessHandler(res => {
+                if (res.success) {
+                  msg.textContent = "Einsatz gestartet (ID: " + res.id + ").";
+                  document.getElementById("ezName").value = "";
+                  document.getElementById("ezTyp").value = "";
+                  loadOrgaData();
+                } else {
+                  msg.textContent = "Fehler beim Starten des Einsatzes.";
+                }
+              })
+              .withFailureHandler(err => {
+                console.error(err);
+                msg.textContent = "Fehler: " + err.message;
+              })
+              .startEinsatzWeb(payload);
+          });
+        }
+
+        if (btnSaveOrganigramm) {
+          btnSaveOrganigramm.addEventListener("click", () => {
+            const msg = document.getElementById("orgMessage");
+            msg.textContent = "Speichere…";
+            const data = collectOrganigramm();
+
+            google.script.run
+              .withSuccessHandler(() => {
+                msg.textContent = "Organigramm gespeichert.";
+              })
+              .withFailureHandler(err => {
+                console.error(err);
+                msg.textContent = "Fehler: " + err.message;
+              })
+              .saveOrganigrammWeb(data);
+          });
+        }
+      }
+
+      function beendeEinsatz(einsatzId) {
+        const msg = document.getElementById("ezMessage");
+        msg.textContent = "Beende Einsatz " + einsatzId + "…";
+
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res.success) {
+              msg.textContent = "Einsatz beendet.";
+              loadOrgaData();
+            } else {
+              msg.textContent = res.message || "Fehler beim Beenden.";
+            }
+          })
+          .withFailureHandler(err => {
+            console.error(err);
+            msg.textContent = "Fehler: " + err.message;
+          })
+          .beendeEinsatzWeb(einsatzId, DISCORD_USER ? DISCORD_USER.username : "unbekannt");
+      }
+
+     function loadOrgaData() {
+  google.script.run
+    .withSuccessHandler(data => {
+      console.log("getOrgaHubDataWeb result:", data);
+      ORGA_DATA = data;
+      renderDashboard(data);
+      renderEinsaetze(data);
+      renderOrganigramm(data);
+    })
+    .withFailureHandler(err => {
+      console.error("Fehler bei getOrgaHubDataWeb:", err);
+      alert("Fehler beim Laden der Orga-Daten: " + err.message);
+    })
+    .getOrgaHubDataWeb();
+}
+
